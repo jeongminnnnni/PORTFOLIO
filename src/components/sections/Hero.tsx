@@ -1,28 +1,13 @@
 "use client";
 
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
-import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { profile } from "@/content/portfolio";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-/** Scroll-progress window in which each boxed word rolls up into view. */
-const BOX_RANGES: [number, number][] = [
-  [0, 0.2],
-  [0.2, 0.42],
-  [0.4, 0.62],
-];
-
-/** How far the intro auto-plays before the user has scrolled (reveals box 1). */
-const INTRO_PROGRESS = 0.2;
+/** Delay before the first boxed word rolls up, and the gap between boxes. */
+const BOX_START = 0.3;
+const BOX_STAGGER = 0.45;
 
 /** Hero copy with each boxed piece numbered in reading order (static, computed once). */
 const HERO_LINES = (() => {
@@ -32,20 +17,22 @@ const HERO_LINES = (() => {
   );
 })();
 
-type BoxWordProps = {
-  progress: MotionValue<number>;
-  range: [number, number];
-  children: string;
-};
+/**
+ * Every piece sits in the same inline box (padding, leading, alignment) so boxed
+ * and plain lines end up the same height; only the boxed ones get a fill.
+ */
+const PIECE = "inline-flex py-[0.04em] leading-[1.15] align-bottom";
 
-function BoxWord({ progress, range, children }: BoxWordProps) {
-  const y = useTransform(progress, range, ["112%", "0%"]);
+function BoxWord({ index, children }: { index: number; children: string }) {
+  const reduce = useReducedMotion();
 
   return (
-    <span className="mx-[0.08em] inline-flex overflow-hidden rounded-[0.2em] bg-accent px-[0.28em]">
+    <span className={`${PIECE} mx-[0.06em] overflow-hidden rounded-[0.18em] bg-accent px-[0.22em]`}>
       <motion.span
-        style={{ y }}
-        className="inline-block py-[0.1em] leading-[1.1] text-canvas"
+        initial={reduce ? false : { y: "112%" }}
+        animate={{ y: "0%" }}
+        transition={{ duration: 0.9, ease, delay: BOX_START + index * BOX_STAGGER }}
+        className="inline-block text-canvas"
       >
         {children}
       </motion.span>
@@ -54,92 +41,28 @@ function BoxWord({ progress, range, children }: BoxWordProps) {
 }
 
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  });
-
-  const intro = useMotionValue(0);
-  useEffect(() => {
-    if (reduce) {
-      intro.set(1);
-      return;
-    }
-    const controls = animate(intro, INTRO_PROGRESS, {
-      duration: 1.1,
-      delay: 0.25,
-      ease,
-    });
-    return () => controls.stop();
-  }, [intro, reduce]);
-
-  // Boxes reveal from either the intro auto-play or the user's scroll,
-  // whichever has gone further.
-  const progress = useTransform(() =>
-    Math.max(intro.get(), scrollYProgress.get()),
-  );
-
-  // No fade-out: once the boxes are revealed the hero simply scrolls away,
-  // with a slight upward drift so the hand-off to the next section feels continuous.
-  const exitY = useTransform(scrollYProgress, [0.7, 1], [0, -32]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
-  const hintDisplay = useTransform(scrollYProgress, (v) =>
-    v > 0.1 ? "none" : "block",
-  );
-
   return (
-    // The sticky box is taller than its centered content, so the next section
-    // is pulled up into that empty tail to avoid a blank stretch after the hero.
-    <section ref={ref} id="top" className="relative -mb-[22vh] h-[190vh]">
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center px-5">
-        <motion.div
-          style={reduce ? undefined : { y: exitY }}
-          className="flex flex-col items-center text-center"
-        >
-          <h1 className="text-display text-accent">
-            {HERO_LINES.map((line, li) => (
-              <span key={li} className="block">
-                {line.map((piece, pi) =>
-                  piece.boxIndex < 0 ? (
-                    <span key={pi}>{piece.text}</span>
-                  ) : (
-                    <BoxWord
-                      key={pi}
-                      progress={progress}
-                      range={BOX_RANGES[piece.boxIndex] ?? [0, 0.2]}
-                    >
-                      {piece.text}
-                    </BoxWord>
-                  ),
-                )}
-              </span>
-            ))}
-          </h1>
-        </motion.div>
-
-        <motion.a
-          href="#about"
-          aria-label="아래로 스크롤"
-          style={reduce ? undefined : { opacity: hintOpacity, display: hintDisplay }}
-          className="absolute bottom-8 text-accent"
-        >
-          <motion.svg
-            viewBox="0 0 24 24"
-            className="h-6 w-6 fill-none stroke-current"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            animate={reduce ? undefined : { y: [0, 6, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <path d="m6 5 6 6 6-6" />
-            <path d="m6 12 6 6 6-6" />
-          </motion.svg>
-        </motion.a>
-      </div>
+    <section
+      id="top"
+      className="flex min-h-[100svh] flex-col items-center justify-center px-5 pb-12 pt-24 text-center"
+    >
+      <h1 className="text-display text-accent">
+        {HERO_LINES.map((line, li) => (
+          <span key={li} className="block leading-[1.45]">
+            {line.map((piece, pi) =>
+              piece.boxIndex < 0 ? (
+                <span key={pi} className={`${PIECE} whitespace-pre`}>
+                  {piece.text}
+                </span>
+              ) : (
+                <BoxWord key={pi} index={piece.boxIndex}>
+                  {piece.text}
+                </BoxWord>
+              ),
+            )}
+          </span>
+        ))}
+      </h1>
     </section>
   );
 }

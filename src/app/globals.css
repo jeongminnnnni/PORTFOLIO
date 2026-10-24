@@ -33,16 +33,10 @@
     scroll-padding-top: 5rem;
   }
 
-  /* Lenis drives scrolling; native smooth scroll would fight it. */
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -70,15 +64,15 @@
 }
 
 @utility text-display {
-  font-size: 2.5rem;
-  line-height: 1.5;
-  letter-spacing: -0.03em;
+  font-size: 2.6rem;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
   font-weight: 800;
   @media (width >= 48rem) {
-    font-size: 4.25rem;
+    font-size: 4rem;
   }
   @media (width >= 64rem) {
-    font-size: 4.75rem;
+    font-size: 4.8rem;
   }
 }
 

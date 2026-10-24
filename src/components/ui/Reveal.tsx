@@ -9,17 +9,17 @@ type RevealProps = {
   delay?: number;
 };
 
-/** Viewport fade-in: 500ms ease-out, once. Respects reduced-motion. */
+/** Viewport fade-in with a slight rise: 600ms ease-out, once. Respects reduced-motion. */
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
   const reduce = useReducedMotion();
 
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 12 }}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
-      transition={{ duration: 0.5, ease: "easeOut", delay }}
+      transition={{ duration: 0.6, ease: "easeOut", delay }}
     >
       {children}
     </motion.div>

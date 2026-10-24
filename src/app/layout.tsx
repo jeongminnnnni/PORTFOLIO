@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/portfolio";
-import { SmoothScroll } from "@/components/ui/SmoothScroll";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,12 +15,14 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const title = `${profile.headline} | ${profile.name}`;
+
 export const metadata: Metadata = {
-  title: `${profile.name} — Portfolio`,
-  description: profile.headline,
+  title,
+  description: profile.sub,
   openGraph: {
-    title: `${profile.name} — Portfolio`,
-    description: profile.headline,
+    title,
+    description: profile.sub,
     type: "website",
     locale: "ko_KR",
   },
@@ -36,7 +37,6 @@ export default function RootLayout({
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SmoothScroll />
         {children}
       </body>
     </html>

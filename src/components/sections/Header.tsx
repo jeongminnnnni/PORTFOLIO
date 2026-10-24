@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav, profile } from "@/content/portfolio";
 
@@ -40,9 +42,18 @@ const iconFor: Record<string, () => React.JSX.Element> = {
   LinkedIn: LinkedInIcon,
 };
 
+/** On sub-pages the nav item is fixed by the route instead of the scroll spy. */
+function routeOwner(pathname: string): string | null {
+  if (pathname.startsWith("/projects")) return "work";
+  if (pathname.startsWith("/about")) return "about";
+  return null;
+}
+
 export function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const [spied, setSpied] = useState<string | null>(null);
+  const active = pathname === "/" ? spied : routeOwner(pathname);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,6 +65,7 @@ export function Header() {
   // Scroll spy: whichever section crosses the middle of the viewport
   // activates the nav item that owns it.
   useEffect(() => {
+    if (pathname !== "/") return;
     const owner = new Map<string, string>();
     nav.forEach((item) => item.sections.forEach((s) => owner.set(s, item.id)));
 
@@ -65,7 +77,7 @@ export function Header() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setActive(owner.get(entry.target.id) ?? null);
+            setSpied(owner.get(entry.target.id) ?? null);
           }
         });
       },
@@ -76,7 +88,7 @@ export function Header() {
     const hero = document.getElementById("top");
     const heroObserver = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) setActive(null);
+        if (entries[0]?.isIntersecting) setSpied(null);
       },
       { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
     );
@@ -86,7 +98,7 @@ export function Header() {
       observer.disconnect();
       heroObserver.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <header
@@ -103,15 +115,15 @@ export function Header() {
               const isActive = active === item.id;
               return (
                 <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
+                  <Link
+                    href={`/#${item.id}`}
                     aria-current={isActive ? "true" : undefined}
                     className={`transition-colors duration-200 ease-out hover:text-ink ${
                       isActive ? "text-ink" : "text-ink-muted"
                     }`}
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
