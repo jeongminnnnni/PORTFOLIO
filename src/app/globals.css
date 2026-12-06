@@ -103,3 +103,8 @@
   text-transform: uppercase;
   font-weight: 600;
 }
+
+/* ?mode= 로 기본과 다른 모드가 올 때, 문구가 바뀔 때까지 화면을 가립니다 (ModeProvider) */
+html.mode-pending body {
+  visibility: hidden;
+}

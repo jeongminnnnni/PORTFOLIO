@@ -1,10 +1,13 @@
-import { getProject, mainProjectIds, shortTitle } from "@/content/portfolio";
+"use client";
+
+import { getProject, shortTitle } from "@/content/portfolio";
+import { useModeCopy } from "@/components/mode/ModeProvider";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { ProjectBody } from "@/components/project/ProjectBody";
 
 export function MainProjects() {
-  const items = mainProjectIds.map(getProject);
+  const items = useModeCopy().mainProjectIds.map(getProject);
 
   return (
     <Section

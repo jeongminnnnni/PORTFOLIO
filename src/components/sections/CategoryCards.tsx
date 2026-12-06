@@ -1,13 +1,19 @@
+"use client";
+
 import Link from "next/link";
+import { useModeCopy } from "@/components/mode/ModeProvider";
 import { categories, getProject, projectsIn, shortTitle } from "@/content/portfolio";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function CategoryCards() {
+  const order = useModeCopy().categoryOrder;
+  const sorted = [...categories].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+
   return (
     <Section id="categories" index="03" label="All Projects">
       <ul className="grid grid-cols-1 gap-4">
-        {categories.map((c, i) => {
+        {sorted.map((c, i) => {
           const featured = getProject(c.featuredId);
           return (
             <li key={c.id}>

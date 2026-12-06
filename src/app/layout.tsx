@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { profile } from "@/content/portfolio";
+import { ModeProvider, modeBootScript } from "@/components/mode/ModeProvider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -34,10 +36,14 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
+      suppressHydrationWarning
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <Script id="mode-boot" strategy="beforeInteractive">
+          {modeBootScript}
+        </Script>
+        <ModeProvider>{children}</ModeProvider>
       </body>
     </html>
   );

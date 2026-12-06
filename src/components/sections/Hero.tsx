@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { profile } from "@/content/portfolio";
+import type { HeroPiece } from "@/content/portfolio";
+import { useMode, useModeCopy } from "@/components/mode/ModeProvider";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -9,13 +10,11 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const BOX_START = 0.3;
 const BOX_STAGGER = 0.45;
 
-/** Hero copy with each boxed piece numbered in reading order (static, computed once). */
-const HERO_LINES = (() => {
+/** Hero copy with each boxed piece numbered in reading order. */
+function numberBoxes(lines: HeroPiece[][]) {
   let n = 0;
-  return profile.heroLines.map((line) =>
-    line.map((piece) => ({ ...piece, boxIndex: piece.box ? n++ : -1 })),
-  );
-})();
+  return lines.map((line) => line.map((piece) => ({ ...piece, boxIndex: piece.box ? n++ : -1 })));
+}
 
 /**
  * Every piece sits in the same inline box (padding, leading, alignment) so boxed
@@ -41,13 +40,16 @@ function BoxWord({ index, children }: { index: number; children: string }) {
 }
 
 export function Hero() {
+  const { mode } = useMode();
+  const lines = numberBoxes(useModeCopy().heroLines);
+
   return (
     <section
       id="top"
       className="flex min-h-[100svh] flex-col items-center justify-center px-5 pb-12 pt-24 text-center"
     >
-      <h1 className="text-display text-accent">
-        {HERO_LINES.map((line, li) => (
+      <h1 key={mode} className="text-display text-accent">
+        {lines.map((line, li) => (
           <span key={li} className="block leading-[1.45]">
             {line.map((piece, pi) =>
               piece.boxIndex < 0 ? (
