@@ -25,14 +25,14 @@ export function ProjectAccordion({ projects }: { projects: Project[] }) {
   useOpenOnHash();
 
   return (
-    <div className="flex flex-col border-t border-line">
+    <div className="flex flex-col gap-4">
       {projects.map((project, i) => (
         <details
           key={project.id}
           id={project.id}
-          className="group scroll-mt-24 border-b border-line"
+          className="group scroll-mt-24 rounded-2xl bg-surface px-5 shadow-card transition-shadow duration-200 hover:shadow-card-hover open:hover:shadow-card md:px-7"
         >
-          <summary className="flex cursor-pointer list-none items-start gap-4 py-6 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-start gap-4 py-5 md:py-6 [&::-webkit-details-marker]:hidden">
             <div className="min-w-0 flex-1">
               <p className="font-mono text-xs font-semibold text-ink-muted">
                 {String(i + 1).padStart(2, "0")} &nbsp;/&nbsp; {project.meta}
@@ -44,7 +44,7 @@ export function ProjectAccordion({ projects }: { projects: Project[] }) {
             </div>
             <span
               aria-hidden
-              className="mt-6 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted transition-transform duration-200 group-open:rotate-45"
+              className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-line-subtle text-ink-muted transition-transform duration-200 group-open:rotate-45"
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M12 5v14M5 12h14" />

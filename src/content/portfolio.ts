@@ -33,6 +33,8 @@ export const profile = {
   /** 메타 description에 씁니다. */
   sub: "현업의 반복 업무에서 병목을 찾아 AI로 자동화하고, 오류를 직접 찾아 고치고, 실제로 쓰이게 배포하는 AX 실행가 박정민입니다.",
   email: "pjm010429@naver.com",
+  /** 자기소개 사진. public/ 기준 경로와 원본 픽셀 크기 */
+  photo: { src: "/profile.webp", width: 640, height: 823 },
   links: [
     { label: "GitHub", href: "https://github.com/jeongminnnnni" },
     {
@@ -54,7 +56,7 @@ export const about = {
   body: [
     "일상의 불편부터 기업의 문제까지, AI를 활용해 해결할 수 있는 방법을 고민하며 아이디어 → 문제 정의 → 서비스 설계 → 구현의 전 과정을 경험했습니다. 기획, AI, 개발, 디자인 등 서로 다른 역할의 언어를 이해하고 각자의 관점을 연결해 하나의 결과물로 만드는 데 강점이 있습니다.",
   ],
-  philosophyLabel: "설계 철학",
+  philosophyLabel: "Design Philosophy",
   philosophy:
     "AI의 창의적 생성과 생산성을 극대화하고 최종 판단은 도메인 지식과 규칙 기반 구조로 통제해 틀려도 정답이 살아남는 시스템을 구축합니다.",
 };
@@ -82,6 +84,7 @@ export const skills: SkillGroup[] = [
     items: [
       "React / Next.js / TypeScript 기반 프론트엔드 개발",
       "REST API 기반 콘텐츠 구조 구현",
+      "FastAPI, Flask 기반 백엔드 구축",
       "Figma 와이어프레임 및 UI/UX 디자인",
     ],
   },
@@ -117,6 +120,25 @@ export const experience: ExperienceItem[] = [
   },
 ];
 
+/** 수상과 선정. 자기소개 카드에 한 줄씩 나옵니다. */
+export const awards: string[] = [
+  "2025 AI·SW융합 우수성괴 발표 대회 우수상",
+  "AI 융합 기획자 양성과정 우수상",
+  "9th UMC Hackathon 우수상",
+  "하나 청년 금융인재 양성 프로젝트 221팀 중 13팀 최종 선발",
+  "「2026 데이터 문제해결은행 우수사례집」 컨설팅 참여 프로젝트 6건 수록",
+];
+
+/** 자기소개 카드의 주요 프로젝트. id는 projects의 id, result는 한 줄 성과. */
+export const highlights: { id: string; result: string }[] = [
+  { id: "video-pipeline", result: "녹화본 1편당 사람 작업 12~14시간 → 30분" },
+  { id: "logistics-rag", result: "후속 질문 정답률 47% → 97%" },
+  { id: "motion-report", result: "핵심 소견 재현율 50% → 89%" },
+  { id: "festival-chatbot", result: "실제 방문객 문의 68% 자체 응대" },
+  { id: "enoughu-draft", result: "근거 없는 숫자 초안 8.7% → 0.9%" },
+  { id: "menu-ai", result: "Guardrail 구조로 마진 위반율 0%" },
+];
+
 export type EducationRow = { title: string; detail: string };
 
 export const education: EducationRow[] = [
@@ -131,6 +153,37 @@ export type CategoryId = "ai" | "ax" | "product";
 
 export type ProjectBlock = { label: string; body: string[] };
 
+/** 숫자 타일. value 안의 "→"는 전후 비교로 그려집니다. */
+export type Metric = { value: string; label: string };
+
+/**
+ * 아키텍처·프로세스 도식의 한 단계.
+ * data: 원통(데이터 소스, items가 있으면 원통 여러 개) / base: 흰 박스 / gray·blue·green: 묶음 박스
+ * outline: 강조 테두리 / dark: 결과·산출물
+ */
+export type FlowTone = "data" | "base" | "gray" | "blue" | "green" | "outline" | "dark";
+export type FlowStep = { title: string; tone: FlowTone; note?: string; items?: string[] };
+/** rows: 줄마다 왼쪽 → 오른쪽으로 흐르고, 다음 줄로 이어집니다. 한 줄에 3~4단계까지. */
+export type Diagram = { title: string; rows: FlowStep[][]; footnote?: string };
+
+/**
+ * 프로젝트 사진·영상. src는 public/ 기준 경로, width·height는 원본 픽셀 크기.
+ * at: lead = 도식 앞(시연, 화면) / result = 본문 뒤(결과 차트). 기본 lead.
+ * frame: browser = 데스크톱 창 / phone = 휴대폰 / none = 테두리만. 기본 none.
+ */
+export type Media = {
+  kind: "video" | "image";
+  src: string;
+  poster?: string;
+  width: number;
+  height: number;
+  caption: string;
+  frame?: "browser" | "phone" | "none";
+  at?: "lead" | "result";
+  /** 휴대폰 목업이 여러 개 나란히 놓일 때 화면 위에 붙는 짧은 꼬리표 */
+  label?: string;
+};
+
 export type Project = {
   id: string;
   title: string;
@@ -139,7 +192,11 @@ export type Project = {
   role: string;
   blocks: ProjectBlock[];
   stack: string[];
-  categories: CategoryId[];
+  /** 프로젝트는 카테고리 하나에만 속합니다. */
+  category: CategoryId;
+  metrics?: Metric[];
+  diagram?: Diagram;
+  media?: Media[];
 };
 
 export const projects: Project[] = [
@@ -174,15 +231,36 @@ export const projects: Project[] = [
         ],
       },
     ],
-    stack: ["Python", "faster-whisper large-v3", "FFmpeg", "Claude Code"],
-    categories: ["ai"],
+    stack: ["Python", "faster-whisper large-v3", "FFmpeg"],
+    category: "ai",
+    metrics: [
+      { value: "12~14h → 30m", label: "녹화본 1편당 사람 작업" },
+      { value: "3 → 6편", label: "녹화본 → 게시용 영상" },
+      { value: "51개", label: "포털로 교육에 참여한 기업" },
+    ],
+    diagram: {
+      title: "영상 후처리 파이프라인",
+      rows: [
+        [
+          { title: "입력", tone: "data", items: ["강의 녹화본", "영상별 설정 JSON"] },
+          { title: "자동 분석", tone: "gray", items: ["쉬는시간 구간 탐지", "음성 인식 자막 (faster-whisper)"] },
+          { title: "AI 전수 검증", tone: "blue", items: ["자막 오인식 후보 탐지", "자막 표시시간 점검"] },
+        ],
+        [
+          { title: "사람 판단", tone: "green", items: ["쉬는시간 확정", "교정안 채택"] },
+          { title: "단일 FFmpeg 렌더링", tone: "outline", note: "웹캠 마스킹 · 자막 합성 · 분할" },
+          { title: "게시용 영상", tone: "dark", note: "무인 처리 약 1.5시간" },
+        ],
+      ],
+      footnote: "사람은 판단이 필요한 두 지점만 맡고, 나머지는 담당자가 바뀌어도 같은 설정으로 다시 돌립니다.",
+    },
   },
   {
     id: "logistics-rag",
     title: "해운물류기업 사내 지식검색 RAG 챗봇 고도화",
     meta: "KMAC AX 컨설팅 / 고객사 프로젝트",
     summary: "후속 질문 정답률 47% → 97%",
-    role: "문제 정의, 검증 설계, 고객 보고를 맡았습니다. 구현은 AI 코딩 에이전트가 했고, 최종 방향은 시니어가 결정했습니다.",
+    role: "문제 정의, 검증 설계, 구현, 고객 보고를 맡았습니다. 최종 방향은 시니어가 결정했습니다.",
     blocks: [
       {
         label: "목표",
@@ -193,7 +271,7 @@ export const projects: Project[] = [
       {
         label: "한 일",
         body: [
-          "대화 이력 토큰을 늘려 달라는 고객 요청대로 숫자부터 바꾸지 않고, AI 코딩 에이전트에 시스템 구조를 먼저 파악시켜 원인이 대화 처리 구조에 있음을 확인",
+          "대화 이력 토큰을 늘려 달라는 고객 요청대로 숫자부터 바꾸지 않고, 시스템 구조를 먼저 파악해 원인이 대화 처리 구조에 있음을 확인",
           "실제 실패 사례 기반 평가셋으로 수정마다 회귀 검증",
           "메일 원문의 56%가 반복 인용임을 측정해 청킹 재설계",
           "답변 문장별 출처칩과 근거 카드 추가",
@@ -217,9 +295,117 @@ export const projects: Project[] = [
       "Ollama",
       "FastAPI",
       "Open WebUI",
-      "Claude Code",
     ],
-    categories: ["ai"],
+    category: "ai",
+    metrics: [
+      { value: "47 → 97%", label: "후속 질문 정답률" },
+      { value: "14.8 → 7.4초", label: "답변 생성 시간" },
+      { value: "−69%", label: "메일당 청크 수" },
+      { value: "0원", label: "근거 카드 추가 LLM 비용" },
+    ],
+    diagram: {
+      title: "사내 메일 지식검색 RAG 구조",
+      rows: [
+        [
+          { title: "데이터", tone: "data", items: ["메일 5.4만 통", "직원 3명분"] },
+          { title: "인덱싱", tone: "gray", items: ["반복 인용 제거 청킹", "bge-m3 임베딩 → ChromaDB"] },
+          { title: "대화 처리", tone: "blue", items: ["후속 질문 맥락 반영", "토큰 예산 그대로 구조 6건 수정"] },
+        ],
+        [
+          { title: "하이브리드 검색", tone: "gray", items: ["BM25 + 벡터 검색", "RRF 순위 결합"] },
+          { title: "답변 생성", tone: "green", items: ["gpt-oss:120b (Ollama)", "문장별 출처칩 · 근거 카드"] },
+          { title: "사내 채팅 화면", tone: "dark", note: "FastAPI · Open WebUI" },
+        ],
+      ],
+      footnote: "모든 수정은 실제 실패 사례로 만든 평가셋으로 회귀 검증했습니다.",
+    },
+    media: [
+      {
+        kind: "video",
+        src: "/media/logistics-rag-demo.mp4",
+        poster: "/media/logistics-rag-demo-poster.webp",
+        width: 1600,
+        height: 832,
+        frame: "browser",
+        caption: "질문하면 규정 표와 함께 답하고, 출처칩을 누르면 근거 메일 원문이 열립니다. (고객사 정보 마스킹)",
+      },
+    ],
+  },
+  {
+    id: "motion-report",
+    title: "운동역학 측정 데이터 AI 리포트 자동 생성 — 스포츠 헬스케어 기업",
+    meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 공식 우수사례 수록",
+    summary: "핵심 소견 재현율 50% → 89%, 리포트당 해석 오류 10.5건 → 0.5건",
+    role: "측정 데이터 정제, 교차분석 규칙과 프롬프트 설계, 비교 평가를 맡았습니다.",
+    blocks: [
+      {
+        label: "상황",
+        body: [
+          "선수의 근력 검사, 3D 동작, 지면반력을 측정해 AI 리포트로 전달하는 기업이었는데, 근력과 동작을 따로 해석해 둘의 연관성을 설명하지 못했습니다.",
+          "55개 시트의 측정 원자료를 정리 없이 AI에 넣는 구조라, 왼쪽과 오른쪽을 혼동하거나 근거가 불분명한 수치를 쓰는 오류가 반복됐습니다.",
+        ],
+      },
+      {
+        label: "한 일",
+        body: [
+          "통합 워크북(18MB)의 측정 항목 7,686개를 선수별 분석용 데이터(68KB)로 정리했습니다. 좌우 혼동의 원인이던 힘판 명칭을 통일하고, 다시 계산한 평균값을 원본과 대조해 전 항목 일치를 확인했습니다.",
+          "전문가가 손으로 하던 근력–동작 교차 해석을 6개 규칙으로 정의했습니다. 근력 좌우 차이와 추진 출력, 최대 토크 각도와 점프 관절 각도, 근지구력과 착지 부하를 연결합니다.",
+          "소견(방향, 근거 수치, 주의사항)은 코드가 규칙대로 뽑고, LLM은 그것을 쉬운 문장으로 옮기기만 하도록 역할을 나눴습니다. 읽기·해석·표현 규칙 35개를 프롬프트에 반영했습니다.",
+          "정답 소견 9개와 오류 유형 9개를 기준으로 기존 방식, 데이터 정리만 한 방식, 개선안을 비교 평가했습니다.",
+        ],
+      },
+      {
+        label: "결과",
+        body: [
+          "「2026 데이터 문제해결은행 우수사례집」에 우수사례로 공식 수록",
+          "데이터 정리만으로 리포트당 해석 오류 10.5건 → 6.25건, 배율 과장 표현 25건 → 1건",
+          "개선안 핵심 소견 재현율 50% → 89%, 근력–동작 통합 소견 0% → 100%, 해석 오류 0.5건, 근거 없는 수치 0%",
+          "오픈소스 모델에서도 재현율 100%, 해석 오류 0건. AI 입력 데이터 약 92% 감소, 건당 비용 약 68% 절감",
+        ],
+      },
+    ],
+    stack: ["Python", "pandas", "LLM 프롬프트 설계"],
+    category: "ai",
+    metrics: [
+      { value: "50 → 89%", label: "핵심 소견 재현율" },
+      { value: "10.5 → 0.5건", label: "리포트당 해석 오류" },
+      { value: "−92%", label: "AI 입력 데이터 양" },
+      { value: "−68%", label: "리포트 건당 비용" },
+    ],
+    diagram: {
+      title: "AI 운동 분석 리포트 생성 구조",
+      rows: [
+        [
+          { title: "데이터 수집", tone: "data", items: ["등속성 근력 데이터", "3D 동작 · 지면반력"] },
+          { title: "데이터 정제", tone: "gray", items: ["55개 시트 18MB → 선수별 68KB", "힘판 좌우 명칭 통일", "측정 시점 오검출 제외", "7,686개 항목 원본 대조"] },
+          { title: "근력–동작 교차분석 (6개 규칙)", tone: "blue", items: ["근력 좌우차 ↔ 추진 출력", "최대 토크 각도 ↔ 점프 관절 각도", "근지구력 ↔ 착지 부하"] },
+        ],
+        [
+          { title: "소견 추출 (코드)", tone: "dark", note: "방향 · 근거 수치 · 주의사항" },
+          { title: "프롬프트 규칙 35개", tone: "green", items: ["데이터 읽기 · 해석 규칙", "표현 · 서술 규칙"] },
+          { title: "LLM 리포트 생성", tone: "outline", note: "소견을 선수 눈높이 문장으로" },
+        ],
+      ],
+      footnote: "판정은 코드가, 문장은 LLM이 맡아 모델을 바꿔도 같은 소견이 나옵니다.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/media/yscan-report-ui.webp",
+        width: 1600,
+        height: 865,
+        frame: "browser",
+        caption: "생성된 리포트 화면. 근력과 실제 점프 동작을 연결한 우선순위 소견을 보여 줍니다. (측정값 마스킹)",
+      },
+      {
+        kind: "image",
+        src: "/media/yscan-result-chart.webp",
+        width: 1400,
+        height: 1295,
+        at: "result",
+        caption: "기존 방식 · 데이터 정리 · 개선안의 리포트 정확도와 오류 비교",
+      },
+    ],
   },
   {
     id: "menu-ai",
@@ -251,7 +437,23 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Qwen3-4B", "QLoRA", "Python"],
-    categories: ["ai"],
+    category: "ai",
+    metrics: [
+      { value: "0%", label: "최종 출력 마진 위반율" },
+      { value: "7.5 → 35%", label: "SFT 후 원가 근접율" },
+    ],
+    diagram: {
+      title: "생성은 LLM, 신뢰성은 Guardrail",
+      rows: [
+        [
+          { title: "입력", tone: "data", items: ["가게 · 메뉴 정보", "재료 원가"] },
+          { title: "메뉴 생성", tone: "green", items: ["Qwen3-4B", "QLoRA SFT로 원가 근접 학습"] },
+          { title: "Guardrail", tone: "blue", items: ["마진 조건 규칙 검사", "위반 메뉴 차단"] },
+          { title: "최종 추천", tone: "dark", note: "마진 위반 0%" },
+        ],
+      ],
+      footnote: "모델이 틀려도 규칙이 마지막에 걸러, 위반 메뉴가 최종 출력에 남지 않습니다.",
+    },
   },
   {
     id: "skin-diagnosis",
@@ -259,7 +461,7 @@ export const projects: Project[] = [
     meta: "KMAC 고도화 컨설팅 / 부산테크노파크 주관 / 4차 활용 컨설팅 단독 수행",
     summary:
       "한 사람의 여러 사진이 피부가 아니라 얼굴 형상을 학습시키지 않도록, 1인 1장 원칙으로 학습 데이터를 설계한 이미지 분류 모델",
-    role: "진행 중인 컨설팅을 중간에 이어받아, 4차 활용 컨설팅에서 피부 상태 진단 모델의 데이터 구성, 학습, 보고를 단독으로 수행했습니다.",
+    role: "4차 활용 컨설팅에서 피부 상태 진단 모델의 데이터 구성, 학습, 보고를 단독으로 수행했습니다.",
     blocks: [
       {
         label: "문제",
@@ -283,7 +485,26 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Python", "이미지 분류 모델", "Image Augmentation"],
-    categories: ["ai"],
+    category: "ai",
+    metrics: [
+      { value: "1,072명", label: "학습 데이터 (AI Hub)" },
+      { value: "66%", label: "검증 정확도" },
+      { value: "72 / 58%", label: "건조 / 촉촉 클래스별 정확도" },
+    ],
+    diagram: {
+      title: "피부 상태 진단 모델 데이터 설계",
+      rows: [
+        [
+          { title: "데이터", tone: "data", items: ["피부상태 측정 데이터", "부위별 사진 + 수분값"] },
+          { title: "샘플 설계", tone: "gray", items: ["1인 1장 대표 이미지", "부족한 양은 증강"] },
+          { title: "라벨링", tone: "blue", items: ["하위 30% 건조 · 상위 30% 촉촉", "중간 40% 제외", "턱 부위 224px 격자 분할"] },
+        ],
+        [
+          { title: "이미지 분류 학습", tone: "green", note: "얼굴 형상 암기 방지" },
+          { title: "결과 보고", tone: "dark", note: "클래스별 비대칭까지 공개" },
+        ],
+      ],
+    },
   },
   {
     id: "data-bank",
@@ -312,15 +533,15 @@ export const projects: Project[] = [
       },
     ],
     stack: [],
-    categories: ["ax"],
+    category: "ax",
   },
   {
     id: "enoughu-draft",
     title: "상담 답변 초안 도구 PoC — 영유아 이유식 기업 상담사용",
-    meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 단독 위임 / 공식 우수사례 수록",
+    meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 단독 수행 / 공식 우수사례 수록",
     summary:
       "상담사 1명이 맡던 반복 문의에, 부모 문의와 아이 정보로 상담사가 검수해 보낼 답변 초안을 만드는 도구. 챗봇은 부모에게 직접 답하지 않습니다.",
-    role: "이전 PoC 결과를 보고 사수가 데이터와 함께 단독으로 맡긴 과제입니다. 범위·구조·평가 설계를 맡았고, 구현은 AI 코딩 에이전트가 했습니다.",
+    role: "범위·구조·평가 설계와 구현을 단독으로 수행했습니다.",
     blocks: [
       {
         label: "상황",
@@ -355,8 +576,39 @@ export const projects: Project[] = [
         ],
       },
     ],
-    stack: ["Python", "Flask", "SQLite", "ChromaDB", "BM25 + RRF", "bge-m3", "gpt-oss:120b", "Claude Code"],
-    categories: ["ax", "product"],
+    stack: ["Python", "Flask", "SQLite", "ChromaDB", "BM25 + RRF", "bge-m3", "gpt-oss:120b"],
+    category: "product",
+    metrics: [
+      { value: "8.7 → 0.9%", label: "근거 없는 숫자가 든 초안" },
+      { value: "87.8%", label: "유형 분류 (목표 85%)" },
+      { value: "90%", label: "답변 정상 (목표 80%)" },
+    ],
+    diagram: {
+      title: "상담 답변 초안 도구 구조",
+      rows: [
+        [
+          { title: "입력", tone: "data", items: ["부모 문의 + 아이 정보", "상담 1,028건 지식베이스"] },
+          { title: "규칙 우선 분기", tone: "blue", items: ["증상 · 이상 반응 문의", "→ 상담사가 직접 판단"] },
+          { title: "분류 · 근거 검색", tone: "gray", items: ["문의 유형 분류", "BM25 + bge-m3 · RRF"] },
+        ],
+        [
+          { title: "초안 생성", tone: "green", items: ["gpt-oss:120b", "근거 밖 숫자는 코드가 거름", "문장마다 근거 줄 표시"] },
+          { title: "상담사 검수", tone: "outline", note: "복사 · 평가 시 KPI 자동 기록" },
+          { title: "부모에게 발송", tone: "dark", note: "챗봇은 직접 답하지 않음" },
+        ],
+      ],
+    },
+    media: [
+      {
+        kind: "video",
+        src: "/media/enoughu-draft-demo.mp4",
+        poster: "/media/enoughu-draft-demo-poster.webp",
+        width: 1600,
+        height: 838,
+        frame: "browser",
+        caption: "상담사 화면. 부모 문의를 넣으면 유형을 분류하고, 초안에 쓰인 근거 줄을 형광펜으로 표시합니다. (고객사 정보 마스킹)",
+      },
+    ],
   },
   {
     id: "festival-chatbot",
@@ -364,7 +616,7 @@ export const projects: Project[] = [
     meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 현장 테스트 완료 / 공식 우수사례 수록",
     summary:
       "축제 기획안을 바탕으로 방문객 문의에 답하는 챗봇. 실제 축제 기간에 방문객 문의를 받으며 로그를 보고 고쳤고, 바뀐 정보를 개발자 없이 운영 담당자가 고칠 수 있게 했습니다.",
-    role: "팀이 정한 큰 방향 아래에서 지식베이스 구축, 세부 설계, 검증을 맡았습니다. 구현은 AI 코딩 에이전트가 했습니다.",
+    role: "팀이 정한 큰 방향 아래에서 지식베이스 구축, 세부 설계, 구현, 검증을 맡았습니다.",
     blocks: [
       {
         label: "사용자",
@@ -399,8 +651,41 @@ export const projects: Project[] = [
         ],
       },
     ],
-    stack: ["Python", "Flask", "SQLite", "ChromaDB", "BM25 + RRF", "SSE", "gpt-oss", "Claude Code"],
-    categories: ["ax", "product"],
+    stack: ["Python", "Flask", "SQLite", "ChromaDB", "BM25 + RRF", "SSE", "gpt-oss"],
+    category: "ax",
+    metrics: [
+      { value: "68%", label: "실제 방문객 문의 자체 응대 (287건)" },
+      { value: "90.6%", label: "문의 유형 분류" },
+      { value: "86%", label: "답변 정확도" },
+      { value: "3회", label: "축제 기간 수정 · 재배포" },
+    ],
+    diagram: {
+      title: "축제 안내 챗봇 구조",
+      rows: [
+        [
+          { title: "입력", tone: "data", items: ["스캔 PDF 기획안", "운영 공지 · 관리자 FAQ"] },
+          { title: "표준 문서화", tone: "gray", items: ["LLM 기반 OCR", "날짜 · 시간 · 수량 원문 대조"] },
+          { title: "안전 문의 분기", tone: "blue", items: ["미아 · 응급 · 화재", "→ 정해진 안내와 번호로 바로 연결"] },
+        ],
+        [
+          { title: "검색", tone: "gray", items: ["BM25 + 벡터 · RRF", "최신 운영 공지 우선"] },
+          { title: "답변 생성", tone: "green", note: "SSE 스트리밍 · 참고 자료 표시" },
+          { title: "방문객 모바일 웹", tone: "dark", note: "현장 QR로 접속" },
+        ],
+      ],
+      footnote: "입력을 표준 문서로 고정해, 파일 3개만 바꾸면 다른 축제에 적용됩니다.",
+    },
+    media: [
+      {
+        kind: "video",
+        src: "/media/festival-chatbot-demo.mp4",
+        poster: "/media/festival-chatbot-demo-poster.webp",
+        width: 556,
+        height: 1216,
+        frame: "phone",
+        caption: "방문객 화면. 추천 질문, 참고 자료 페이지, 예약 링크까지 한 번에 안내합니다.",
+      },
+    ],
   },
   {
     id: "medical-ad",
@@ -408,7 +693,7 @@ export const projects: Project[] = [
     meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 단독 수행 / 공식 우수사례 수록",
     summary:
       "의료광고 사전심의 AI가 실제 심의와 같은 방향으로 판정하는지 확인할 수 있도록, 흩어진 광고 데이터를 검증용으로 정리하고 AI의 채점 기준인 심의 규칙을 점검했습니다.",
-    role: "고객사 미팅부터 문제 정의, 분석 설계, 보고까지 단독으로 진행했습니다. 데이터 통합 코드는 AI 코딩 에이전트가 구현했습니다.",
+    role: "고객사 미팅부터 문제 정의, 분석 설계, 데이터 통합 구현, 보고까지 단독으로 진행했습니다.",
     blocks: [
       {
         label: "상황",
@@ -433,8 +718,187 @@ export const projects: Project[] = [
         ],
       },
     ],
-    stack: ["Python", "pandas", "Claude Code"],
-    categories: ["ax"],
+    stack: ["Python", "pandas"],
+    category: "ax",
+    metrics: [
+      { value: "66 → 37개", label: "심의 노하우 규칙 정비" },
+      { value: "7,523 → 4,310건", label: "중복 광고 통합" },
+      { value: "0 → 85%", label: "AI에 바로 입력 가능한 광고" },
+      { value: "20 → 4%", label: "진료과를 알 수 없는 광고" },
+    ],
+    diagram: {
+      title: "의료광고 데이터 정비와 심의 규칙 점검",
+      rows: [
+        [
+          { title: "데이터 수집", tone: "data", items: ["외부 채널 광고 7,523행", "심의 노하우 규칙 66개"] },
+          { title: "광고 데이터 정리", tone: "gray", items: ["같은 광고 통합", "진료과 · 심의번호 표기 정리", "메타 광고 이미지 1,295장 추출"] },
+          { title: "노하우 규칙 점검", tone: "blue", items: ["같은 말 하는 규칙 통합", "반대로 말하는 규칙 정리", "금지 · 필수 · 참고 기준 통일", "서류 · 절차 규칙 분리"] },
+        ],
+        [
+          { title: "검증 표본 구축", tone: "dark", note: "심의번호가 붙은 실제 광고 100건" },
+          { title: "심의 AI 직접 검증", tone: "green", items: ["잘못된 불합격(오탐) 확인", "원인 규칙 추적"] },
+          { title: "한계 진단", tone: "outline", note: "규칙 범위 · 진료과 · 위반 유형 공백" },
+          { title: "정비안 · 데이터셋 제공", tone: "dark", note: "규칙 66 → 37개" },
+        ],
+      ],
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/media/medical-ad-channel-chart.webp",
+        width: 1000,
+        height: 914,
+        at: "result",
+        caption: "채널별 위반 소지 단어 포함 광고 비율. 규칙이 없던 치료 후기 · 할인 · 최상급 표현이 당근 광고의 59%에 있었습니다.",
+      },
+    ],
+  },
+  {
+    id: "roasting-prediction",
+    title: "대체커피 원료 로스팅 조건 예측 — 대체식품 원료 제조 기업",
+    meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 공식 우수사례 수록",
+    summary: "새 원료 1종당 관능 채점 200회 → 30회, 8종 모두 추천 3개 안에 실제 최고 조건",
+    role: "분석 설계와 예측 모델, 새 원료 적용 절차와 엑셀 도구, 보고를 맡았습니다.",
+    blocks: [
+      {
+        label: "상황",
+        body: [
+          "식물 원료로 커피 향미를 내는 기업으로, 원료마다 온도 5가지 × 시간 4가지 = 20개 조건으로 볶고 패널 5명이 맛을 봐 표준 조건을 정해 왔습니다.",
+          "시험하지 않은 조건 사이의 결과를 알 수 없어 공정이 조금 어긋났을 때 판단할 근거가 없었고, 새 원료마다 관능 채점 200회를 반복해야 했습니다.",
+        ],
+      },
+      {
+        label: "한 일",
+        body: [
+          "원료 8종의 스크리닝 320건과 관능평가 240건을 160개 조건으로 정리했습니다. 원료가 달라도 볶은 뒤 갈변도가 비슷하면 커피 유사도도 비슷하다는 점을 찾아, 갈변도를 공통 최적값 대비 배율로 환산한 기준 곡선을 만들었습니다.",
+          "같은 원료의 측정값으로 조건 사이 갈변도를 추정(크리깅)하고, 기준 곡선에서 가까운 다른 원료 사례로 유사도를 예측했습니다. 정답을 가리고 160개를 하나씩 맞혀 선형 보간과 비교하고, 가우시안 프로세스로 교차 확인했습니다.",
+          "새 원료는 10개 조건만 볶아 갈변도를 재면 엑셀 도구가 유사도 높은 3개 조건을 추천하도록 5단계 절차를 설계하고, 8종을 하나씩 처음 보는 원료로 가정해 모의 적용했습니다.",
+        ],
+      },
+      {
+        label: "결과",
+        body: [
+          "「2026 데이터 문제해결은행 우수사례집」에 우수사례로 공식 수록",
+          "유사도 예측 평균 오차 0.73점, 선형 보간(1.17점) 대비 38% 감소. 갈변도 R² 0.95",
+          "새 원료 1종당 맛보는 조건 20 → 3개(관능 채점 85% 감소), 갈변도 측정 20 → 10개. 8종 모두 실제 최고 조건이 추천 3개 안에 포함",
+          "7점 이상 예측의 절반은 실제 5.4~6.9점이라, 추천 조건은 맛을 보고 확정하도록 절차에 넣었습니다.",
+        ],
+      },
+    ],
+    stack: ["Python", "크리깅", "가우시안 프로세스", "Excel"],
+    category: "ax",
+    metrics: [
+      { value: "200 → 30회", label: "새 원료 1종당 관능 채점" },
+      { value: "8 / 8", label: "추천 3개 안에 실제 최고 조건" },
+      { value: "−38%", label: "유사도 예측 오차 (선형 보간 대비)" },
+      { value: "20 → 10개", label: "갈변도 측정 조건" },
+    ],
+    diagram: {
+      title: "로스팅 조건 예측 분석 프로세스",
+      rows: [
+        [
+          { title: "데이터 수집", tone: "data", items: ["원료 8종 스크리닝 320건", "관능평가 240건"] },
+          { title: "지표 환산", tone: "base", note: "160개 조건, 갈변도는 공통 최적값 대비 배율" },
+          { title: "예측 모델", tone: "gray", items: ["① 조건 사이 갈변도 추정 (크리깅)", "② 갈변도–유사도 기준 곡선", "③ 유사 사례 가중 평균"] },
+        ],
+        [
+          { title: "정확도 검증", tone: "blue", items: ["정답 가리고 맞히기", "가우시안 프로세스 교차 확인", "원료별 허용 범위 산출"] },
+          { title: "엑셀 추천 도구", tone: "green", items: ["10개 조건 갈변도 입력", "→ 상위 3개 조건 추천"] },
+          { title: "모의 적용 검증", tone: "dark", note: "8종을 처음 보는 원료로 가정" },
+        ],
+      ],
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/media/roasting-problem.webp",
+        width: 1800,
+        height: 493,
+        caption: "기존 방식. 원료 하나에 20개 조건을 모두 볶고 맛봐야 했고, 시험한 조건 사이의 결과는 알 수 없었습니다.",
+      },
+      {
+        kind: "image",
+        src: "/media/roasting-result-chart.webp",
+        width: 1800,
+        height: 519,
+        at: "result",
+        caption: "왼쪽: 원료 1종당 시험 조건 수. 오른쪽: 8종 공통 갈변도–커피 유사도 기준 곡선과 관리 범위 후보(0.90~1.13배)",
+      },
+    ],
+  },
+  {
+    id: "uwb-precision",
+    title: "UWB 실내 측위 구간별 정밀도 분석 — 측위 솔루션 기업",
+    meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 공식 우수사례 수록",
+    summary: "온실 현장 측위 로그로 정밀도를 구간별로 정량화하고, 실무자가 직접 돌리는 검증 도구로 넘겼습니다.",
+    role: "측위 데이터 분석 설계와 수행, 검증 도구 제작, 보고를 맡았습니다.",
+    blocks: [
+      {
+        label: "상황",
+        body: [
+          "당도 측정기에 붙은 UWB 태그가 과실 측정 위치를 자동 기록하는 시스템으로, 위치 정밀도가 곧 온실 품질 지도의 신뢰도였습니다.",
+          "철골·비닐·수목이 전파를 가리는 실제 온실에서 위치가 얼마나 안정적인지 검증할 기준이 없었고, 현장 측정 당시 지점별 기록도 남아 있지 않았습니다.",
+        ],
+      },
+      {
+        label: "한 일",
+        body: [
+          "현장 측정 412회 중 좌표가 산출된 268회(65%)의 X·Y·Z를 정리하고, 기존 실내 시험 결과를 같은 방식으로 다시 계산해 소수점 셋째 자리까지 일치함을 확인했습니다.",
+          "지점 기록이 없어 좌표 군집, 측정 시간 순서, 높이 차이로 태그가 머문 정지 구간 11개를 추정하고 구간별 표준편차를 산출했습니다.",
+          "구간 설정 방식, 정확도 미검증 등 분석 한계 5가지와 보완 방안, 합격 기준안 방향을 함께 정리했습니다.",
+        ],
+      },
+      {
+        label: "결과",
+        body: [
+          "「2026 데이터 문제해결은행 우수사례집」에 우수사례로 공식 수록",
+          "수평(X·Y) 표준편차 대부분 5~10cm로 나무 단위 구분 가능. 가장 안정적인 구간은 세 축 모두 약 6cm",
+          "높이(Z)는 6~20cm로 변동이 커, 같은 나무 위·아래 과실 구분에는 추가 검증이 필요하다고 보고",
+          "측정의 35%는 응답 앵커가 4개 미만이라 좌표가 나오지 않았고, 45회 연속 미산출 구간을 찾아 설치 조건 점검 대상으로 넘겼습니다.",
+          "분석 Python 코드와 코드 경험이 없는 실무자용 실행 파일(exe)을 함께 제공",
+        ],
+      },
+    ],
+    stack: ["Python", "pandas", "PyInstaller"],
+    category: "ax",
+    metrics: [
+      { value: "412회", label: "현장 측정 기록" },
+      { value: "65%", label: "좌표 산출률" },
+      { value: "11개", label: "추정한 정지 구간" },
+      { value: "≈6cm", label: "최고 안정 구간 표준편차" },
+    ],
+    diagram: {
+      title: "UWB 위치측위 정밀도 분석 프로세스",
+      rows: [
+        [
+          { title: "데이터 수집", tone: "data", items: ["UWB 측위 로그", "농가 현장 실측 412회"] },
+          { title: "좌표 추출 · 정리", tone: "base", note: "X·Y·Z 268회 산출 (65%)" },
+          { title: "산출 방식 검증", tone: "gray", items: ["표본표준편차 · 이상점 제외", "기존 시험 결과 재현"] },
+        ],
+        [
+          { title: "정지 구간 추정 (11개)", tone: "blue", items: ["좌표 군집", "측정 시간 순서", "높이(Z) 차이"] },
+          { title: "구간별 정밀도", tone: "green", items: ["수평(X·Y) 5~10cm", "높이(Z) 6~20cm"] },
+          { title: "검증 도구 제공", tone: "dark", note: "보고서 · Python 코드 · exe" },
+        ],
+      ],
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/media/uwb-field.webp",
+        width: 1800,
+        height: 493,
+        caption: "온실 현장 측위 데이터 수집",
+      },
+      {
+        kind: "image",
+        src: "/media/uwb-precision-chart.webp",
+        width: 1600,
+        height: 740,
+        at: "result",
+        caption: "정지 구간별 X·Y·Z 표준편차(cm). 표본이 가장 많은 S7 구간에서 세 축 모두 약 6cm",
+      },
+    ],
   },
   {
     id: "seafood-forecast",
@@ -460,7 +924,26 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Python", "시계열 예측", "Walk-forward 검증"],
-    categories: ["ax"],
+    category: "ax",
+    metrics: [
+      { value: "28%", label: "무거래일 비율 (일별 예측 부적합)" },
+      { value: "21.7%", label: "전체 합산 2주 단위 WAPE" },
+      { value: "1 / 8", label: "실무 적용 가능한 제품군" },
+    ],
+    diagram: {
+      title: "예측 방법론 비교 설계",
+      rows: [
+        [
+          { title: "데이터", tone: "data", items: ["거래량 이력", "제품군 8개"] },
+          { title: "예측 단위 재정의", tone: "gray", items: ["일별 → 2주 누적", "발주 주기에 맞춤"] },
+          { title: "Walk-forward 비교", tone: "blue", items: ["Naive 기준선", "통계 모델", "ML 모델"] },
+        ],
+        [
+          { title: "전체 합산 검증", tone: "outline", note: "WAPE 21.7%로 성립" },
+          { title: "제품군별 전수 검증", tone: "dark", note: "8개 중 1개만 실무 적용 가능" },
+        ],
+      ],
+    },
   },
   {
     id: "doody",
@@ -492,7 +975,39 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Next.js", "Figma"],
-    categories: ["product"],
+    category: "product",
+    media: [
+      {
+        kind: "video",
+        src: "/media/doody-evening.mp4",
+        poster: "/media/doody-evening-poster.webp",
+        width: 480,
+        height: 1048,
+        frame: "phone",
+        label: "위로",
+        caption: "저녁에는 두디에게 하루를 한마디로 남기면, 그 마음을 받아 주는 답장이 돌아옵니다.",
+      },
+      {
+        kind: "video",
+        src: "/media/doody-morning.mp4",
+        poster: "/media/doody-morning-poster.webp",
+        width: 480,
+        height: 1048,
+        frame: "phone",
+        label: "작은 행동",
+        caption: "아침 기분을 숫자 하나로 기록하면 하나머니가 쌓입니다.",
+      },
+      {
+        kind: "video",
+        src: "/media/doody-connect.mp4",
+        poster: "/media/doody-connect-poster.webp",
+        width: 480,
+        height: 1048,
+        frame: "phone",
+        label: "큰 행동",
+        caption: "지도에서 가까운 청년센터와 하나은행을 찾아가, 도착하면 카메라로 두디를 잡습니다.",
+      },
+    ],
   },
   {
     id: "cau-web",
@@ -523,7 +1038,7 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Next.js", "REST API", "Figma"],
-    categories: ["product"],
+    category: "product",
   },
   {
     id: "dumndum",
@@ -541,12 +1056,12 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Figma", "Notion"],
-    categories: ["product"],
+    category: "product",
   },
   {
     id: "next-career",
     title: "Next Career",
-    meta: "인텔 AI 융합 기획자 양성과정 우수상",
+    meta: "AI 융합 기획자 양성과정 우수상",
     summary: "음성 인터뷰 기반 AI 채용 플랫폼",
     role: "AI 파이프라인 설계를 맡았습니다.",
     blocks: [
@@ -558,7 +1073,7 @@ export const projects: Project[] = [
       },
     ],
     stack: ["Whisper", "KoBERT", "KoAlpaca", "RAG"],
-    categories: ["product"],
+    category: "product",
   },
   {
     id: "barkit",
@@ -575,7 +1090,7 @@ export const projects: Project[] = [
       },
     ],
     stack: [],
-    categories: ["product"],
+    category: "product",
   },
 ];
 
@@ -586,8 +1101,10 @@ export type Category = {
   id: CategoryId;
   name: string;
   capability: string;
+  /** 카테고리 페이지 맨 위에 오는 대표 프로젝트 */
   featuredId: string;
-  featuredResult: string;
+  /** 카드 아이콘. public/ 기준 경로 (투명 배경 정사각형) */
+  icon: string;
 };
 
 export const categories: Category[] = [
@@ -596,21 +1113,21 @@ export const categories: Category[] = [
     name: "AI 구현과 검증",
     capability: "모델과 AI 기능을 직접 만들고, 기준을 세워 결과를 검증합니다.",
     featuredId: "menu-ai",
-    featuredResult: "Guardrail 구조로 마진 위반율 0%",
+    icon: "/icons/ai.webp",
   },
   {
     id: "ax",
     name: "현장 AX와 고객 커뮤니케이션",
     capability: "고객사와 과제를 함께 정의하고, 현장에서 AI가 실제로 쓰이게 만듭니다.",
     featuredId: "data-bank",
-    featuredResult: "권유한 2개 기업 모두 심화 과정 참여",
+    icon: "/icons/ax.webp",
   },
   {
     id: "product",
     name: "서비스 기획과 UX",
     capability: "사용자 리서치에서 정보 구조와 화면 설계까지, 서비스의 형태를 만듭니다.",
     featuredId: "doody",
-    featuredResult: "221팀 중 13팀 최종 선발",
+    icon: "/icons/product.webp",
   },
 ];
 
@@ -621,7 +1138,7 @@ export function getProject(id: string): Project {
 }
 
 export function projectsIn(category: CategoryId): Project[] {
-  return projects.filter((p) => p.categories.includes(category));
+  return projects.filter((p) => p.category === category);
 }
 
 /** 프로젝트 제목에서 " — " 앞부분만 (목차, 카드용) */

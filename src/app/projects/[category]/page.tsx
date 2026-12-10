@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 pt-28 md:px-8 md:pt-36">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pb-16 pt-28 md:px-8 md:pt-36">
         <Link
           href="/#categories"
           className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink-muted transition-colors duration-200 hover:text-accent"
@@ -66,7 +66,7 @@ export default async function CategoryPage({ params }: Props) {
               <li key={o.id}>
                 <Link
                   href={`/projects/${o.id}`}
-                  className="group flex items-center justify-between rounded-xl border border-line bg-surface px-5 py-4 text-[15px] font-bold text-ink transition-colors duration-200 hover:border-accent/40 hover:text-accent"
+                  className="group flex items-center justify-between rounded-xl bg-surface px-5 py-4 text-[15px] font-bold text-ink shadow-card transition duration-200 hover:text-accent hover:shadow-card-hover"
                 >
                   {o.name}
                   <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>

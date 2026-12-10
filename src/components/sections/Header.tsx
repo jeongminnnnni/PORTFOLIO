@@ -45,7 +45,6 @@ const iconFor: Record<string, () => React.JSX.Element> = {
 /** On sub-pages the nav item is fixed by the route instead of the scroll spy. */
 function routeOwner(pathname: string): string | null {
   if (pathname.startsWith("/projects")) return "work";
-  if (pathname.startsWith("/about")) return "about";
   return null;
 }
 
@@ -102,8 +101,8 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-canvas/85 backdrop-blur-md transition-colors duration-300 ease-out ${
-        scrolled ? "border-line" : "border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 bg-canvas/85 backdrop-blur-md transition-shadow duration-300 ease-out ${
+        scrolled ? "shadow-card" : ""
       }`}
     >
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-5 md:px-8">

@@ -86,6 +86,19 @@
   }
 }
 
+/* Cards are separated by a faint, soft shadow instead of borders. */
+@utility shadow-card {
+  box-shadow:
+    0 1px 2px rgb(9 9 11 / 0.03),
+    0 4px 14px -6px rgb(9 9 11 / 0.07);
+}
+
+@utility shadow-card-hover {
+  box-shadow:
+    0 1px 2px rgb(9 9 11 / 0.04),
+    0 10px 24px -10px rgb(9 9 11 / 0.12);
+}
+
 @utility text-body {
   font-size: 0.9375rem;
   line-height: 1.7;
