@@ -122,7 +122,7 @@ export const experience: ExperienceItem[] = [
 
 /** 수상과 선정. 자기소개 카드에 한 줄씩 나옵니다. */
 export const awards: string[] = [
-  "2025 AI·SW융합 우수성괴 발표 대회 우수상",
+  "2025 AI·SW융합 우수성과 발표 대회 우수상",
   "AI 융합 기획자 양성과정 우수상",
   "9th UMC Hackathon 우수상",
   "하나 청년 금융인재 양성 프로젝트 221팀 중 13팀 최종 선발",
@@ -135,7 +135,7 @@ export const highlights: { id: string; result: string }[] = [
   { id: "logistics-rag", result: "후속 질문 정답률 47% → 97%" },
   { id: "motion-report", result: "핵심 소견 재현율 50% → 89%" },
   { id: "festival-chatbot", result: "실제 방문객 문의 68% 자체 응대" },
-  { id: "enoughu-draft", result: "근거 없는 숫자 초안 8.7% → 0.9%" },
+  { id: "counsel-draft", result: "근거 없는 숫자 초안 8.7% → 0.9%" },
   { id: "menu-ai", result: "Guardrail 구조로 마진 위반율 0%" },
 ];
 
@@ -259,8 +259,8 @@ export const projects: Project[] = [
     id: "logistics-rag",
     title: "해운물류기업 사내 지식검색 RAG 챗봇 고도화",
     meta: "KMAC AX 컨설팅 / 고객사 프로젝트",
-    summary: "후속 질문 정답률 47% → 97%",
-    role: "문제 정의, 검증 설계, 구현, 고객 보고를 맡았습니다. 최종 방향은 시니어가 결정했습니다.",
+    summary: "후속 질문 정답률 47% → 97%, 고객사가 계속 사용하기로 결정",
+    role: "문제 정의, 검증 설계, 구현, 고객 보고를 맡았습니다.",
     blocks: [
       {
         label: "목표",
@@ -275,11 +275,13 @@ export const projects: Project[] = [
           "실제 실패 사례 기반 평가셋으로 수정마다 회귀 검증",
           "메일 원문의 56%가 반복 인용임을 측정해 청킹 재설계",
           "답변 문장별 출처칩과 근거 카드 추가",
+          "LLM 서빙을 Ollama에서 vLLM으로 이관",
         ],
       },
       {
         label: "결과",
         body: [
+          "고객사가 컨설팅 이후에도 이 챗봇을 계속 사용하기로 결정",
           "토큰 예산 그대로 구조 6건만 수정해 정답 15 → 26턴",
           "실패 사례 평가셋 기준 연속 대화 정답률 약 60% → 97%, 후속 질문 정답률 47% → 97%",
           "답변 생성 시간 14.8초 → 7.4초",
@@ -292,7 +294,7 @@ export const projects: Project[] = [
       "ChromaDB",
       "BM25 + RRF",
       "gpt-oss:120b",
-      "Ollama",
+      "vLLM",
       "FastAPI",
       "Open WebUI",
     ],
@@ -313,7 +315,7 @@ export const projects: Project[] = [
         ],
         [
           { title: "하이브리드 검색", tone: "gray", items: ["BM25 + 벡터 검색", "RRF 순위 결합"] },
-          { title: "답변 생성", tone: "green", items: ["gpt-oss:120b (Ollama)", "문장별 출처칩 · 근거 카드"] },
+          { title: "답변 생성", tone: "green", items: ["gpt-oss:120b (vLLM)", "문장별 출처칩 · 근거 카드"] },
           { title: "사내 채팅 화면", tone: "dark", note: "FastAPI · Open WebUI" },
         ],
       ],
@@ -391,7 +393,7 @@ export const projects: Project[] = [
     media: [
       {
         kind: "image",
-        src: "/media/yscan-report-ui.webp",
+        src: "/media/motion-report-ui.webp",
         width: 1600,
         height: 865,
         frame: "browser",
@@ -399,7 +401,7 @@ export const projects: Project[] = [
       },
       {
         kind: "image",
-        src: "/media/yscan-result-chart.webp",
+        src: "/media/motion-report-result-chart.webp",
         width: 1400,
         height: 1295,
         at: "result",
@@ -478,9 +480,9 @@ export const projects: Project[] = [
         ],
       },
       {
-        label: "보고",
+        label: "핵심 판단",
         body: [
-          "검증 정확도 66%, 그리고 건조 72%와 촉촉 58%로 갈린 클래스별 비대칭을 숨기지 않고 그대로 보고했습니다. 정확도보다 먼저 \"모델이 무엇을 외울 수 있는가\"를 확인하는 것이 이 과제의 핵심이었습니다.",
+          "모델을 학습시키기 전에 \"모델이 무엇을 외울 수 있는가\"를 먼저 확인하는 것이 이 과제의 핵심이었습니다.",
         ],
       },
     ],
@@ -488,8 +490,7 @@ export const projects: Project[] = [
     category: "ai",
     metrics: [
       { value: "1,072명", label: "학습 데이터 (AI Hub)" },
-      { value: "66%", label: "검증 정확도" },
-      { value: "72 / 58%", label: "건조 / 촉촉 클래스별 정확도" },
+      { value: "13,936 → 2,000장", label: "학습용으로 선별한 이미지" },
     ],
     diagram: {
       title: "피부 상태 진단 모델 데이터 설계",
@@ -501,7 +502,7 @@ export const projects: Project[] = [
         ],
         [
           { title: "이미지 분류 학습", tone: "green", note: "얼굴 형상 암기 방지" },
-          { title: "결과 보고", tone: "dark", note: "클래스별 비대칭까지 공개" },
+          { title: "결과 보고", tone: "dark", note: "고객사 보고까지 단독 수행" },
         ],
       ],
     },
@@ -536,7 +537,7 @@ export const projects: Project[] = [
     category: "ax",
   },
   {
-    id: "enoughu-draft",
+    id: "counsel-draft",
     title: "상담 답변 초안 도구 PoC — 영유아 이유식 기업 상담사용",
     meta: "KMAC AX 컨설팅 / 고객사 프로젝트 / 단독 수행 / 공식 우수사례 수록",
     summary:
@@ -562,7 +563,7 @@ export const projects: Project[] = [
         body: [
           "답변 규칙 5개 버전을 비교 실험했습니다. \"숫자를 만들지 말라\"를 세게 쓰면 근거에 답이 있는 질문까지 넘겨 버려서, 답은 적극적으로 하게 두고 근거 밖 숫자는 코드가 거르게 했습니다. 근거 없는 숫자가 든 초안 비율 8.7% → 0.9%(평가 115문항).",
           "기업이 \"근거에 근거가 없는 느낌\"이라고 했을 때 화면을 직접 보며 원인을 진단했습니다. 근거가 문서 단위로만 표시돼 초안의 어느 문장이 어느 줄에서 왔는지 알 수 없었습니다. 개선 방향을 제시했고, 이후 초안 문장마다 근거 줄을 표시하도록 요청해 적용했습니다.",
-          "유형 분류가 목표에 못 미쳐 틀린 문항을 열어 보니 대부분 두 유형에 걸친 경계 문의였습니다. 이 기준은 모델이 아니라 상담을 운영하는 기업이 정할 일이라고 판단해, 분류기를 더 고치지 않고 경계 규칙안을 기업의 결정 안건으로 넘겼습니다.",
+          "유형 분류에서 틀린 문항을 열어 보니 대부분 두 유형에 걸친 경계 문의였습니다. 이 기준은 모델이 아니라 상담을 운영하는 기업이 정할 일이라고 판단해, 분류기를 더 고치지 않고 경계 규칙안을 기업의 결정 안건으로 넘겼습니다.",
           "상담사가 초안을 복사·평가하면 수정 여부와 처리 시간이 자동으로 기록되게 해, 운영하면서 KPI가 쌓이도록 설계했습니다.",
           "기업이 PoC를 써 본 뒤 실사용 의사를 밝혀, 관리 화면과 외부 LLM API 선택 기능 확장도 맡았습니다. 받는 쪽에 개발자가 없다는 전제에서 API 키는 화면에서 입력해 암호화 저장하고, 외부로 보내기 전에 개인정보를 가리도록 정했습니다.",
         ],
@@ -601,8 +602,8 @@ export const projects: Project[] = [
     media: [
       {
         kind: "video",
-        src: "/media/enoughu-draft-demo.mp4",
-        poster: "/media/enoughu-draft-demo-poster.webp",
+        src: "/media/counsel-draft-demo.mp4",
+        poster: "/media/counsel-draft-demo-poster.webp",
         width: 1600,
         height: 838,
         frame: "browser",
@@ -637,7 +638,7 @@ export const projects: Project[] = [
         body: [
           "제26회 최남단방어축제(2026.11.19~22) 기간에 실제 방문객 문의를 받았습니다. 일정과 운영 방식이 몇 시간 단위로 바뀌어, 로그를 보며 3차례 수정·재배포했습니다.",
           "기획안보다 최신 운영 공지를 먼저 안내하도록 기준을 세웠습니다. 기획안 기준 정보는 바뀐 뒤에는 방문객에게 틀린 정보가 되기 때문입니다.",
-          "정보를 고칠 때마다 개발자가 서버에 접속해야 했던 구조를 바꾸기 위해, 운영 담당자가 관리자 화면에서 FAQ를 바로 등록하는 기능을 기획했습니다. 급하게 연 기능이라 위험 요소와 보완 계획은 로드맵에 정리했습니다.",
+          "정보를 고칠 때마다 개발자가 서버에 접속해야 했던 구조를 바꾸기 위해, 운영 담당자가 관리자 화면에서 FAQ를 바로 등록하는 기능을 기획했습니다. 보완 계획은 로드맵에 정리했습니다.",
         ],
       },
       {
@@ -647,7 +648,6 @@ export const projects: Project[] = [
           "실제 방문객 문의 약 287건 중 68%를 담당자 연결 없이 챗봇 응대로 마침(목표 60%)",
           "최남단방어축제 기준 문의 유형 분류 90.6%(목표 85%), 답변 정확도 86%(자체 검증 질문 79문항, 목표 80%)",
           "예약·접수 질문에 \"정보 없음\"이나 \"본부 문의\"로 끝난 답: 수정 전 8건 중 약 6건 → 수정 후 31건 중 3건",
-          "대신 정보를 더 말하게 하자 대화 맥락을 놓친 답이 늘었습니다(3건 → 21건). 다음 과제로 남겼습니다.",
         ],
       },
     ],
@@ -781,7 +781,7 @@ export const projects: Project[] = [
           "「2026 데이터 문제해결은행 우수사례집」에 우수사례로 공식 수록",
           "유사도 예측 평균 오차 0.73점, 선형 보간(1.17점) 대비 38% 감소. 갈변도 R² 0.95",
           "새 원료 1종당 맛보는 조건 20 → 3개(관능 채점 85% 감소), 갈변도 측정 20 → 10개. 8종 모두 실제 최고 조건이 추천 3개 안에 포함",
-          "7점 이상 예측의 절반은 실제 5.4~6.9점이라, 추천 조건은 맛을 보고 확정하도록 절차에 넣었습니다.",
+          "추천 조건은 맛을 보고 확정하는 절차로 설계했습니다.",
         ],
       },
     ],
@@ -845,7 +845,7 @@ export const projects: Project[] = [
         body: [
           "현장 측정 412회 중 좌표가 산출된 268회(65%)의 X·Y·Z를 정리하고, 기존 실내 시험 결과를 같은 방식으로 다시 계산해 소수점 셋째 자리까지 일치함을 확인했습니다.",
           "지점 기록이 없어 좌표 군집, 측정 시간 순서, 높이 차이로 태그가 머문 정지 구간 11개를 추정하고 구간별 표준편차를 산출했습니다.",
-          "구간 설정 방식, 정확도 미검증 등 분석 한계 5가지와 보완 방안, 합격 기준안 방향을 함께 정리했습니다.",
+          "측정 방식 보완 방안과 합격 기준안 방향을 함께 정리했습니다.",
         ],
       },
       {
@@ -853,7 +853,6 @@ export const projects: Project[] = [
         body: [
           "「2026 데이터 문제해결은행 우수사례집」에 우수사례로 공식 수록",
           "수평(X·Y) 표준편차 대부분 5~10cm로 나무 단위 구분 가능. 가장 안정적인 구간은 세 축 모두 약 6cm",
-          "높이(Z)는 6~20cm로 변동이 커, 같은 나무 위·아래 과실 구분에는 추가 검증이 필요하다고 보고",
           "측정의 35%는 응답 앵커가 4개 미만이라 좌표가 나오지 않았고, 45회 연속 미산출 구간을 찾아 설치 조건 점검 대상으로 넘겼습니다.",
           "분석 Python 코드와 코드 경험이 없는 실무자용 실행 파일(exe)을 함께 제공",
         ],
@@ -863,7 +862,7 @@ export const projects: Project[] = [
     category: "ax",
     metrics: [
       { value: "412회", label: "현장 측정 기록" },
-      { value: "65%", label: "좌표 산출률" },
+      { value: "5~10cm", label: "수평 표준편차 (대부분 구간)" },
       { value: "11개", label: "추정한 정지 구간" },
       { value: "≈6cm", label: "최고 안정 구간 표준편차" },
     ],
@@ -1031,9 +1030,10 @@ export const projects: Project[] = [
         ],
       },
       {
-        label: "배운 점",
+        label: "결과",
         body: [
-          "개선 효과를 측정하기 위해 GA 삽입을 시도했으나 정책상 기각되었습니다. 측정 없이는 개선을 주장할 수 없다는 문제의식이 Google Analytics Certification 취득으로 이어졌습니다.",
+          "당시 단과대 공식 웹사이트로 배포해 운영했습니다.",
+          "개선 효과를 수치로 확인해야 한다는 문제의식이 Google Analytics Certification 취득으로 이어졌습니다.",
         ],
       },
     ],
@@ -1187,7 +1187,7 @@ export const modeCopy: Record<Mode, ModeCopy> = {
       [{ text: "다시 고칩니다", box: true }, { text: "." }],
     ],
     aboutLead: "고객 문의 데이터에서 문제를 찾고, 범위를 정해 만들고, 실사용 로그를 보고 다시 고칩니다.",
-    mainProjectIds: ["enoughu-draft", "festival-chatbot"],
+    mainProjectIds: ["counsel-draft", "festival-chatbot"],
     categoryOrder: ["product", "ax", "ai"],
   },
 };
